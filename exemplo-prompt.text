@@ -1,0 +1,65 @@
+Add rate limiting to the product analysis endpoint in
+app/Http/Controllers/Api/ProductAnalysisController.php. We're getting
+hammered by a client that fires the same image multiple times and blows
+through our LLM quota. Use the existing Redis connection in the project.
+Rate limit by authenticated user (auth()->id()), 20 requests per minute.
+Add tests in tests/Feature/ProductAnalysisRateLimitTest.php. Don't change
+the agent call logic in app/Ai/Agents/ProductReviewer.php.
+
+================================================================================
+COMO USAR MELHOR O /compact
+================================================================================
+
+O /compact resume a conversa atual para liberar espaço de contexto. Por
+padrão, o Claude decide o que manter. Mas você pode (e deve) guiá-lo
+passando instruções: diga EXATAMENTE o que preservar — decisões, caminhos
+de arquivo, nomes de tabelas, trade-offs escolhidos. O que você não nomear
+pode ser perdido no resumo.
+
+Princípios de um bom /compact:
+  - Nomeie as DECISÕES tomadas e o PORQUÊ (não só o "o quê").
+  - Cite caminhos de arquivo, nomes de classes, tabelas e flags exatos.
+  - Registre alternativas que foram DESCARTADAS (evita refazer a discussão).
+  - Inclua o estado atual: o que já foi feito e o próximo passo.
+  - Seja específico e curto — é uma instrução de resumo, não um romance.
+
+--------------------------------------------------------------------------------
+Exemplo RUIM (vago — o Claude não sabe o que é importante):
+--------------------------------------------------------------------------------
+/compact lembre do que a gente fez no auth
+
+--------------------------------------------------------------------------------
+Exemplo BOM (em inglês):
+--------------------------------------------------------------------------------
+/compact Preserve the auth refactor decisions: we chose
+JWT with rotating refresh tokens over session cookies,
+the token service is in src/lib/auth/tokens.ts, and
+the migration adds a refresh_tokens table.
+
+--------------------------------------------------------------------------------
+Exemplo BOM (em português):
+--------------------------------------------------------------------------------
+/compact Preserve as decisões do refactor de autenticação: escolhemos
+JWT com refresh tokens rotativos em vez de session cookies, o serviço de
+tokens fica em src/lib/auth/tokens.ts, e a migration adiciona a tabela
+refresh_tokens.
+
+--------------------------------------------------------------------------------
+Exemplo BOM aplicado a ESTE projeto (Worthly / Laravel):
+--------------------------------------------------------------------------------
+/compact Preserve the rate limiting work: we added a per-user throttle
+(20 req/min keyed by auth()->id()) on ProductAnalysisController using the
+existing Redis connection, NOT a new middleware class. We deliberately did
+NOT touch app/Ai/Agents/ProductReviewer.php. Tests live in
+tests/Feature/ProductAnalysisRateLimitTest.php and are passing. Next step:
+wire the same limiter into the image-upload endpoint.
+
+--------------------------------------------------------------------------------
+GOOD example applied to THIS project (Worthly / Laravel):
+--------------------------------------------------------------------------------
+/compact Preserve the rate limiting work: we added a per-user throttle
+(20 req/min keyed by auth()->id()) on ProductAnalysisController using the
+existing Redis connection, NOT a new middleware class. We deliberately did
+NOT touch app/Ai/Agents/ProductReviewer.php. Tests live in
+tests/Feature/ProductAnalysisRateLimitTest.php and are passing. Next step:
+wire the same limiter into the image-upload endpoint.
