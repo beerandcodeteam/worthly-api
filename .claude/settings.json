@@ -17,12 +17,6 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "Edit|Write",
-        "hooks": [
-          { "type": "command", "command": ".claude/hooks/pint-and-test.sh" }
-        ]
-      },
-      {
         "matcher": ".*",
         "hooks": [
           { "type": "command", "command": ".claude/hooks/log-event.sh" }

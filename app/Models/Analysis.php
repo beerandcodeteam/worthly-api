@@ -62,6 +62,11 @@ class Analysis extends Model
         return $this->hasMany(AnalysisSource::class)->orderBy('position');
     }
 
+    public function collections(): BelongsToMany
+    {
+        return $this->belongsToMany(Collection::class)->withTimestamps();
+    }
+
     public function inputTypeEnum(): InputTypeEnum
     {
         return InputTypeEnum::from($this->inputType->slug);
